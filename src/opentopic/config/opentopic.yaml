@@ -1,0 +1,111 @@
+opentopic:
+  ros__parameters:
+
+    # ------------------------------------------------------------------
+    # Goal pose
+    # ------------------------------------------------------------------
+    # goal_x:     92.0    # [m]
+    # goal_y:    -80.0    # [m]
+    goal_x:     200.0    # [m]
+    goal_y:    0.0    # [m]
+
+    # ------------------------------------------------------------------
+    # Vehicle
+    # ------------------------------------------------------------------
+    role_name: "ego_vehicle"
+
+    # ------------------------------------------------------------------
+    # Car kinematic constraints  (used by Hybrid A* motion model)
+    # Defaults mirror carla_control_physics.py
+    # ------------------------------------------------------------------
+    wheelbase:     2.875   # [m]   Tesla Model 3
+    max_steer_deg: 70.0    # [deg] default from get_vehicle_max_steering_angle
+    step_size:     1.5     # [m]   arc length per A* expansion step
+    n_steer:       5       # [-]   number of discrete steering actions (must be odd)
+
+    # ------------------------------------------------------------------
+    # Planner tuning
+    # ------------------------------------------------------------------
+    xy_resolution:   1.0   # [m]  grid cell size — smaller = finer path but slower
+    waypoint_radius: 3.0   # [m]  advance to next waypoint when within this distance
+
+    # ------------------------------------------------------------------
+    # World bounds  (same as plot_result.py WORLD_RANGE)
+    # ------------------------------------------------------------------
+    xmin: -450.0
+    xmax:  450.0
+    ymin: -450.0
+    ymax:  450.0
+
+    # ------------------------------------------------------------------
+    # Road topology constraint  (leave xodr_path empty "" to disable)
+    # ------------------------------------------------------------------
+    # xodr_path:       "/home/fibo3/carla-ros-bridge/map/OpenDriveMap.xodr"
+    xodr_path:       "/home/fibo3/carla-ros-bridge/map/Town01.xodr"
+    road_half_width:  3.0   # [m] max distance from centreline counted as on-road
+
+# ===========================================================================
+# DRL local planner  (runs alongside opentopic_node from the same launch)
+# Set model_path and vecnorm_path after training before launching.
+# goal_x / goal_y must match the opentopic section above.
+# ===========================================================================
+drl_local_planner:
+  ros__parameters:
+
+    role_name: "ego_vehicle"
+
+    # ------------------------------------------------------------------
+    # Trained model files  (REQUIRED — fill in after training)
+    # ------------------------------------------------------------------
+    # model_path:   "drl_log/first_try/drl_models/ppo_carla_final.zip"
+    # vecnorm_path: "drl_log/first_try/drl_models/ppo_carla_final_vecnorm.pkl"
+    model_path:   "drl_log/2026-04-28_16-31-50/drl_models/ppo_carla_final.zip"
+    vecnorm_path: "drl_log/2026-04-28_16-31-50/drl_models/ppo_carla_final_vecnorm.pkl"
+
+    # ------------------------------------------------------------------
+    # Goal — keep in sync with the opentopic section above
+    # ------------------------------------------------------------------
+    goal_x:  200.0
+    goal_y: 0.0
+    # goal_x:  120.0
+    # goal_y:  -120.0
+
+    # ------------------------------------------------------------------
+    # CARLA connection
+    # ------------------------------------------------------------------
+    carla_host:           "localhost"
+    carla_port:           2000
+    carla_timeout:        20.0
+    carla_pythonapi_path: "/home/fibo3/carla/PythonAPI/carla"
+
+    # ------------------------------------------------------------------
+    # LiDAR — must match training config exactly
+    # ------------------------------------------------------------------
+    n_lidar_rays:             36
+    lidar_range:              30.0
+    lidar_rotation_frequency: 10.0
+    lidar_points_per_second:  720
+    lidar_z_offset:           1.8
+
+    # ------------------------------------------------------------------
+    # Route / checkpoints — must match training config exactly
+    # ------------------------------------------------------------------
+    n_checkpoints:           2
+    checkpoint_spacing:      10.0
+    checkpoint_radius:       4.0
+    grp_sampling_resolution: 2.0
+
+    # ------------------------------------------------------------------
+    # Step period — set equal to fixed_delta_seconds for synchronous mode
+    # ------------------------------------------------------------------
+    step_period: 0.1
+
+    # ------------------------------------------------------------------
+    # Static obstacles spawned along the route for local-planner testing
+    # n_obstacles: 0 disables spawning
+    # obstacle_filter supports wildcards, e.g. "static.prop.trafficcone*"
+    # obstacle_lateral_offset: metres left/right of route centre
+    # ------------------------------------------------------------------
+    n_obstacles:             0
+    obstacle_filter:         "static.prop.trafficcone01"
+    obstacle_lateral_offset: 1.5

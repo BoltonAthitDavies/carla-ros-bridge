@@ -1,0 +1,4 @@
+# Build/source archives — keep extracted sources, not tarballs
+*.tar.xz
+*.tar.gz
+*.zip
